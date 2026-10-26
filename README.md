@@ -1,0 +1,157 @@
+# Codebase Q&A Agent
+
+An AI-powered codebase assistant that helps developers explore a Python repository using semantic search, file reading, directory listing, and module summarization.
+
+## Features
+
+- **Semantic code search:** Find relevant functions and classes using natural-language questions.
+- **File reading:** Read repository files and explain their contents with the help of a local language model.
+- **Directory listing:** List files and subdirectories at a specified repository path.
+- **Module summarization:** Identify functions and classes in a Python module and report their line numbers.
+- **Source references:** Include relevant file paths and line ranges in code-search answers.
+- **Path safety:** Restrict file operations to the configured repository directory.
+
+## Technology Stack
+
+- Python
+- Ollama
+- Qwen 2.5 3B
+- Sentence Transformers
+- FAISS
+- NumPy
+
+## Project Structure
+
+```text
+codebase-qa-agent/
+├── agent.py
+├── tools.py
+├── searcher.py
+├── semantic_search.py
+├── chunker.py
+├── indexer.py
+├── requirements.txt
+├── README.md
+└── data/
+    └── repository/
+        └── Python repository to analyze
+```
+
+## Prerequisites
+
+- Python 3.10 or later, compatible with the installed dependencies
+- Git
+- Ollama installed and running
+- The Qwen 2.5 3B model available through Ollama
+
+## Setup
+
+### 1. Create and activate a virtual environment
+
+On Windows Command Prompt:
+
+```cmd
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+### 2. Install dependencies
+
+```cmd
+python -m pip install -r requirements.txt
+```
+
+### 3. Install and start the language model
+
+Install Ollama from its official website: https://ollama.com/
+
+Download the model:
+
+```cmd
+ollama pull qwen2.5:3b
+```
+
+Ensure Ollama is running before launching the agent.
+
+### 4. Prepare the repository to analyze
+
+Place or clone the target Python repository in:
+
+```text
+data/repository/
+```
+
+The repository must contain Python files for code indexing and module summarization.
+
+### 5. Run the agent
+
+From the project root:
+
+```cmd
+python agent.py
+```
+
+Wait for the code index and semantic search model to initialize. Then enter a natural-language question at the `You:` prompt.
+
+Type `exit` to quit.
+
+## Example Queries
+
+**Semantic search**
+
+```text
+How does the Requests library handle authentication?
+```
+
+**Read and explain a file**
+
+```text
+Read the file data/repository/src/requests/auth.py and explain what it does.
+```
+
+**List directory contents**
+
+```text
+List the files and directories in the src/requests folder.
+```
+
+**Summarize a module**
+
+```text
+Summarize module src/requests/auth.py
+```
+
+## How It Works
+
+1. The code indexer extracts functions and classes from the target repository.
+2. Sentence Transformers generates embeddings for indexed code.
+3. FAISS retrieves code snippets semantically related to a question.
+4. The agent selects an appropriate repository tool based on the request.
+5. Ollama generates an explanation from retrieved code or file contents when needed.
+6. The agent presents the answer and relevant source references.
+
+## Security Considerations
+
+File operations use resolved paths and enforce a repository-root boundary. This helps prevent path traversal outside the target repository.
+
+Only analyze repositories you are authorized to access. Review any files or content before sharing them externally.
+
+## Limitations
+
+- Code-search quality depends on the indexed code, embedding model, and similarity ranking.
+- Natural-language explanations may contain mistakes and should be verified against the source.
+- The current tool routing relies on natural-language pattern matching and may not recognize every phrasing.
+- Large repositories may require additional indexing time and memory.
+- The local language model must be installed and running for AI-generated explanations.
+
+## Future Improvements
+
+- More robust tool selection and argument parsing
+- Improved module-level summaries
+- Automated tests for repository tools and path safety
+- Better error handling and structured source citations
+- Support for additional programming languages
+
+## License
+
+Review the licenses of all included dependencies and the target repository before redistributing this project.
