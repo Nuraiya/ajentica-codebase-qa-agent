@@ -73,15 +73,17 @@ ollama pull qwen2.5:3b
 
 Ensure Ollama is running before launching the agent.
 
-### 4. Prepare the repository to analyze
+### 4. Clone the repository to analyze
 
-Place or clone the target Python repository in:
+From the project root, clone the Requests library into the expected directory:
 
-```text
-data/repository/
+```cmd
+git clone https://github.com/psf/requests.git data/repository
 ```
 
-The repository must contain Python files for code indexing and module summarization.
+The agent will analyze the Python source files in this repository. If you want to analyze a different Python repository, clone it into `data/repository/` instead.
+
+**Note:** Run this command only when `data/repository/` does not already contain the target repository.
 
 ### 5. Run the agent
 
