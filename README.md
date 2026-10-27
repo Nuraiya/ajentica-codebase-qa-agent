@@ -213,6 +213,12 @@ Only analyze repositories you are authorized to access. Review any files or cont
 - Better error handling and structured source citations
 - Support for additional programming languages
 
+## AI Tool Usage
+
+ChatGPT was used to assist with code generation, debugging, troubleshooting, and documentation during development. I reviewed and tested the implementation, and I am responsible for understanding the submitted code.
+
+The project uses a local language model through Ollama and repository tools to search code, read files, list directories, and summarize modules. The agent is intended to answer questions using the selected repository and retrieved code context rather than predefined answers.
+
 ## License
 
 Review the licenses of all included dependencies and the target repository before redistributing this project.
