@@ -135,6 +135,34 @@ List the files and directories in the src/requests folder.
 Summarize module src/requests/auth.py
 ```
 
+
+## Example Usage and Outputs
+
+### 1. Directory Listing
+
+**Query:**
+`List the files and directories in the src/requests folder.`
+
+**Output:**
+The agent lists the directory contents, including `auth.py`, `api.py`, `sessions.py`, `models.py`, and other files in `src/requests/`.
+
+### 2. Semantic Code Search
+
+**Query:**
+`Where is HTTPBasicAuth defined, and how does it work?`
+
+**Output:**
+The agent identifies `HTTPBasicAuth` in `src/requests/auth.py`, around lines 85–113, and explains how it adds Basic Authentication credentials to an HTTP request.
+
+### 3. File Reading
+
+**Query:**
+`Read the file src/requests/auth.py and explain what it does.`
+
+**Output:**
+The agent explains that the file implements authentication handlers, including Basic, Proxy Basic, and Digest Authentication.
+
+
 ## How It Works
 
 1. The code indexer extracts functions and classes from the target repository.
