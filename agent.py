@@ -1,4 +1,5 @@
 
+import ast
 import re
 import ollama
 
@@ -38,37 +39,19 @@ def answer_with_context(question, context):
             {
                 "role": "system",
                 "content": (
-                    "You are a beginner-friendly Python codebase assistant. "
-                    "Explain Python code clearly and accurately using only the "
-                    "supplied repository context. "
 
-                    "First, identify the purpose of the relevant file, class, "
-                    "function, or module. Then explain its main responsibilities "
-                    "and how the code works in simple language. "
+                    "You explain Python code to beginners. "
+                    "Answer using ONLY the supplied code context. "
+                    "When the question asks about one specific method, explain only "
+                    "what that method's displayed implementation does. "
+                    "Do not import behavior from neighboring classes or methods. "
+                    "Do not claim the method performs an operation unless that operation "
+                    "is visible in the supplied code. "
+                    "Clearly distinguish visible behavior from what a called helper "
+                    "function might do. "
+                    "If a detail cannot be confirmed from the supplied code, say so. "
+                    "Be concise and use numbered steps when helpful."
 
-                    "When explaining a complete file, describe its overall "
-                    "purpose and important classes and functions. Do not merely "
-                    "list function signatures. "
-
-                    "Distinguish type annotations, overload declarations, and "
-                    "helper functions from the actual implementation. If several "
-                    "overload signatures are shown, do not describe them as "
-                    "separate implementations unless the context proves that. "
-
-                    "Explain only behavior supported by the supplied code. "
-                    "Do not guess about security, performance, or behavior that "
-                    "the context does not establish. If something is unclear, "
-                    "say so. "
-
-                    "Mention relevant repository-relative file paths and line "
-                    "numbers when available. Do not invent line numbers or "
-                    "sources. If the context is insufficient to answer, explain "
-                    "what information is missing. "
-
-                    "Keep the answer organized and beginner-friendly. "
-                    "Use short paragraphs or bullet points when helpful. "
-                    "If the question is unrelated to the repository, explain "
-                    "that your role is to answer questions about this codebase."
                 ),
             },
             {
@@ -88,6 +71,83 @@ def answer_with_context(question, context):
 def answer_question(question, chunks, model, index):
     """Let the local LLM choose a repository tool dynamically."""
     question = question.strip()
+
+
+    # Answer questions about a specific indexed function or method
+    # using only that function's actual source code.
+
+    # Handle requests for a specific class method directly.
+    method_match = re.search(
+        r"\b(class|method|function)\s+"
+        r"([A-Za-z_]\w*)\.([A-Za-z_]\w*)",
+        question,
+        re.IGNORECASE,
+    )
+
+    if method_match:
+        class_name = method_match.group(2)
+        method_name = method_match.group(3)
+
+        class_chunks = [
+            chunk for chunk in chunks
+            if chunk["name"] == class_name
+            and chunk["type"] == "ClassDef"
+        ]
+
+        for class_chunk in class_chunks:
+            try:
+                tree = ast.parse(class_chunk["code"])
+                class_node = next(
+                    node for node in ast.walk(tree)
+                    if isinstance(node, ast.ClassDef)
+                    and node.name == class_name
+                )
+
+                method_node = next(
+                    node for node in class_node.body
+                    if isinstance(
+                        node,
+                        (ast.FunctionDef, ast.AsyncFunctionDef),
+                    )
+                    and node.name == method_name
+                )
+
+                lines = class_chunk["code"].splitlines()
+                method_code = "\n".join(
+                    lines[method_node.lineno - 1:method_node.end_lineno]
+                )
+
+                context = (
+                    f"File: {class_chunk['file']}\n"
+                    f"Method: {class_name}.{method_name}\n"
+                    f"Actual method code:\n{method_code}"
+                )
+
+                return answer_with_context(question, context)
+                print("DEBUG — EXACT METHOD CONTEXT:\n", context)
+
+            except (StopIteration, SyntaxError):
+                continue
+
+    # Read a specifically requested Python file directly.
+    requested_path = get_python_path(question)
+
+    if requested_path and any(
+        word in question.lower()
+        for word in ("read", "show", "inspect", "explain")
+    ):
+        content = read_file(requested_path)
+
+        if content.startswith(
+            ("File not found:", "Could not read file:", "Path must stay")
+        ):
+            return content
+
+        return answer_with_context(
+            question,
+            f"Actual contents of {requested_path}:\n\n{content}"
+        ) + f"\n\nSource: {requested_path}"
+
 
     if not question:
         return "Please enter a question."
@@ -195,20 +255,25 @@ def answer_question(question, chunks, model, index):
         messages=[
             {
                 "role": "system",
-                "content": (
-                    "You are an agent that answers questions about a Python repository. "
-                    "Choose tools based on the user's intent, not just matching words. "
-                    "For directory listings, use list_directory. For requests to read, "
-                    "show, inspect, or explain a specific file, use read_file first. "
-                    "For questions about where a specific function or class is defined "
-                    "or how its implementation works, use search_code. For explicit "
-                    "module summaries, use summarize_module. Do not use summarize_module "
-                    "as a substitute for reading a file or searching for a definition. "
-                    "Base repository answers on tool results. Never invent source details, "
-                    "line numbers, or behavior. If the available results are insufficient, "
-                    "say what is missing. For unrelated questions, politely explain that "
-                    "you answer questions about this repository."
-                )
+        "content": (
+        "You are an agent that answers questions about a Python repository. "
+        "Follow these tool-selection rules strictly. "
+        "If the user names a specific file and asks to read, show, inspect, "
+        "or explain that file, you MUST call read_file first with the "
+        "repository-relative file path. Do not call search_code first for "
+        "these requests. After reading the file, answer using its actual contents. "
+        "If the user asks to list directory contents, use list_directory. "
+        "If the user asks where a specific function or class is defined, or "
+        "how its implementation works without asking to read a specific file, "
+        "use search_code. If the user explicitly asks for a module summary, "
+        "use summarize_module. Never substitute a module summary or semantic "
+        "search results for a requested file read. "
+        "Base repository answers on actual tool results. Never invent source "
+        "details, line numbers, or behavior. If the results do not contain "
+        "enough information, say so clearly. For unrelated questions, explain "
+        "that you answer questions about this repository."
+    )
+
             },
             {"role": "user", "content": question}
         ],
