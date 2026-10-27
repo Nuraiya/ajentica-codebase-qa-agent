@@ -20,6 +20,18 @@ An AI-powered codebase assistant that helps developers explore a Python reposito
 - FAISS
 - NumPy
 
+
+## Chosen Repository
+
+**Repository:** [psf/requests](https://github.com/psf/requests)
+
+**Description:** Requests is a popular Python HTTP library that simplifies sending HTTP requests and interacting with web services.
+
+**Why this repository was selected:** Requests is a Python-based open-source project with a meaningful codebase containing functions, classes, authentication mechanisms, sessions, and HTTP handling. It provides a suitable target for demonstrating semantic code search, source-code exploration, module summarization, and an AI-powered code Q&A agent.
+
+**Local repository path:** `data/repository`
+
+
 ## Project Structure
 
 ```text
@@ -108,7 +120,7 @@ How does the Requests library handle authentication?
 **Read and explain a file**
 
 ```text
-Read the file data/repository/src/requests/auth.py and explain what it does.
+Read the file src/requests/auth.py and explain what it does.
 ```
 
 **List directory contents**
@@ -132,6 +144,25 @@ Summarize module src/requests/auth.py
 5. Ollama generates an explanation from retrieved code or file contents when needed.
 6. The agent presents the answer and relevant source references.
 
+
+## Screenshots
+
+### 1. Directory Listing
+Demonstrates the agent listing files and subdirectories in the target repository.
+
+![Directory Listing](screenshots/directory_listing.png)
+
+### 2. Semantic Code Search
+Demonstrates the agent finding relevant code and providing source file paths and line references.
+
+![Code Search](screenshots/code_search.png)
+
+### 3. File Reading and Explanation
+Demonstrates the agent reading a source file and explaining its purpose and key components.
+
+![File Explanation](screenshots/file_explanation.png)
+
+
 ## Security Considerations
 
 File operations use resolved paths and enforce a repository-root boundary. This helps prevent path traversal outside the target repository.
@@ -142,7 +173,7 @@ Only analyze repositories you are authorized to access. Review any files or cont
 
 - Code-search quality depends on the indexed code, embedding model, and similarity ranking.
 - Natural-language explanations may contain mistakes and should be verified against the source.
-- The current tool routing relies on natural-language pattern matching and may not recognize every phrasing.
+- Tool selection depends on the local language model and may occasionally choose an unsuitable tool or fail to recognize a request.
 - Large repositories may require additional indexing time and memory.
 - The local language model must be installed and running for AI-generated explanations.
 
